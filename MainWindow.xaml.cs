@@ -15,7 +15,7 @@ namespace ConvertToWebP
 {
     public partial class MainWindow : System.Windows.Window
     {
-        private static readonly string[] ImageExtensions = { ".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif", ".webp" };
+        private static readonly string[] ImageExtensions = { ".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif", ".webp", ".heic", ".heif" };
 
         private AppSettings _settings = new AppSettings();
         private CancellationTokenSource? _cts;
@@ -37,7 +37,8 @@ namespace ConvertToWebP
             PrefixCheckBox.IsChecked = _settings.AddPrefix;
             StripMetadataCheckBox.IsChecked = _settings.StripMetadata;
 
-            int index = CompressionEffortComboBox.Items.IndexOf(CompressionEffortComboBox.Items.Cast<object>().FirstOrDefault(i => (int)((ComboBoxItem)i).Tag == _settings.CompressionMethod));
+            var savedMethodItem = CompressionEffortComboBox.Items.Cast<object>().FirstOrDefault(i => GetCompressionMethod(i) == _settings.CompressionMethod);
+            int index = savedMethodItem == null ? -1 : CompressionEffortComboBox.Items.IndexOf(savedMethodItem);
             if (index >= 0) CompressionEffortComboBox.SelectedIndex = index;
 
             if (_settings.UseCustomOutput)
@@ -67,7 +68,7 @@ namespace ConvertToWebP
             _settings.CustomOutputPath = CustomPathTextBox.Text;
             if (CompressionEffortComboBox.SelectedItem is ComboBoxItem selected)
             {
-                _settings.CompressionMethod = (int)selected.Tag;
+                _settings.CompressionMethod = GetCompressionMethod(selected);
             }
             _settings.Save();
         }
@@ -234,7 +235,7 @@ namespace ConvertToWebP
             bool stripMetadata = StripMetadataCheckBox.IsChecked == true;
             bool useCustom = RadioCustomFolder.IsChecked == true;
             string customPath = CustomPathTextBox.Text;
-            int compressionMethod = CompressionEffortComboBox.SelectedItem is ComboBoxItem item ? (int)item.Tag : 4;
+            int compressionMethod = GetCompressionMethod(CompressionEffortComboBox.SelectedItem);
 
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
@@ -264,6 +265,17 @@ namespace ConvertToWebP
         }
 
         private bool IsImageFile(string path) => ImageExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
+        private static int GetCompressionMethod(object? item)
+        {
+            // The ComboBoxItems store their value in Tag, which XAML parses as a string.
+            if (item is ComboBoxItem comboBoxItem && int.TryParse(comboBoxItem.Tag?.ToString(), out int method))
+            {
+                return method;
+            }
+
+            return 4;
+        }
 
         private void SetBusy(bool busy)
         {

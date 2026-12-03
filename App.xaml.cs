@@ -12,6 +12,17 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        ImageMagick.MagickNET.SetTempDirectory(Path.Combine(Path.GetTempPath(), "ConvertToWebP"));
+
+        string tempDir = Path.Combine(Path.GetTempPath(), "ConvertToWebP");
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            ImageMagick.MagickNET.SetTempDirectory(tempDir);
+        }
+        catch
+        {
+            // If the dedicated temp folder cannot be used, keep ImageMagick's default
+            // (the system temp folder) instead of crashing on startup.
+        }
     }
 }

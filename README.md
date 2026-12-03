@@ -8,6 +8,7 @@ A high-efficiency Windows desktop application for batch converting images to Web
 
 *   **Drag & Drop**: Easily add files or folders by dragging them into the application.
 *   **Batch Processing**: Convert hundreds of images at once, in parallel across your CPU cores.
+*   **Supported Inputs**: JPG, JPEG, PNG, BMP, TIFF, WebP, and HEIC/HEIF (iPhone photos).
 *   **Manual Trigger**: Queue files and compress them when ready.
 *   **Advanced Settings**:
     *   **Quality Control**: Adjust WebP quality (1-100).
